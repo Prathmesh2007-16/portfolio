@@ -173,6 +173,7 @@ footer{text-align:center;padding:40px;color:var(--mut);font-size:.85rem}
     <input id="fn" placeholder="Your name"><input id="fe" placeholder="Your email">
     <textarea id="fm" rows="4" placeholder="Your message or enquiry"></textarea>
     <button class="btn p" id="send">Send Message</button>
+    <div class="mono" id="fst" style="font-size:.85rem;min-height:1.3em" role="status"></div>
   </div>
   <div class="cards rv" id="soc"></div>
 </section>
@@ -238,7 +239,16 @@ const IC={gh:'<svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08
 const card=(i,l,v,h,t)=>`<a class="cd" href="${h}"${t?' target="_blank" rel="noopener"':''}><div class="ic">${i}</div><div><small>${l}</small><span>${v}</span></div></a>`;
 $('#soc').innerHTML=card(IC.mail,'Email',D.email,'mailto:'+D.email)+card(IC.wa,'WhatsApp','+91 74982 71102','https://wa.me/917498271102',1)+card(IC.li,'LinkedIn','prathmesh-chaure',D.links[1][1],1)+card(IC.gh,'GitHub','Prathmesh2007-16',D.links[0][1],1)+card(IC.cv,'Curriculum Vitae','View &amp; print resume','#/resume');
 $('#foot').textContent='© '+new Date().getFullYear()+' '+D.name+' — VLSI • Embedded • ML';
-$('#send').onclick=()=>{location.href=`mailto:${D.email}?subject=${encodeURIComponent('Portfolio message from '+$('#fn').value)}&body=${encodeURIComponent($('#fm').value+'\n\nReply to: '+$('#fe').value)}`};
+$('#send').onclick=async()=>{const n=$('#fn').value.trim(),e=$('#fe').value.trim(),m=$('#fm').value.trim(),b=$('#send');
+ const say=(t,ok)=>{$('#fst').textContent=t;$('#fst').style.color=ok?'#3ddc97':'#ff6b6b'};
+ if(!n||!m)return say('Please enter your name and message.');
+ if(!/^\S+@\S+\.\S+$/.test(e))return say('Please enter a valid email address.');
+ b.disabled=true;b.textContent='Sending…';say('');
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:'2e6a456e-58e2-4f91-96b1-0d447e046d7e',subject:'Portfolio message from '+n,from_name:'Portfolio website',name:n,email:e,message:m,botcheck:''})});
+  const j=await r.json();if(!j.success)throw new Error('fail');
+  say('Message sent ✅ Thank you, I will reply soon.',1);$('#fn').value=$('#fe').value=$('#fm').value=''}
+ catch(x){say('Could not send right now. Opening your email app instead.');location.href=`mailto:${D.email}?subject=${encodeURIComponent('Portfolio message from '+n)}&body=${encodeURIComponent(m+'\n\nReply to: '+e)}`}
+ b.disabled=false;b.textContent='Send Message'};
 
 
 /* resume */
